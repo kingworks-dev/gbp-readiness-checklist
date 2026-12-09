@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Business Profile readiness checklist</title>
+<meta name="description" content="A free checklist to see what a local business still needs on its Google Business Profile. Ticks save in your browser.">
+<style>
+:root{--bg:#f6f4ef;--ink:#1d1c1a;--muted:#6b675f;--line:rgba(29,28,26,.12);--accent:#2f5d50;--done:#2f5d50}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Iowan Old Style",serif}
+main{max-width:720px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 28px}
+.score{display:flex;align-items:baseline;gap:12px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:8px}
+.score b{font-size:40px;font-weight:600;font-variant-numeric:tabular-nums}
+.score span{color:var(--muted);font-family:system-ui,sans-serif;font-size:14px}
+.bar{height:4px;background:var(--line);margin:0 0 28px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;font-family:system-ui,sans-serif;color:var(--muted);margin:32px 0 6px;font-weight:600}
+label.item{display:grid;grid-template-columns:24px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+label.item input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--accent)}
+label.item strong{display:block;font-weight:600}
+label.item small{display:block;color:var(--muted);font-family:system-ui,sans-serif;font-size:14px;margin-top:2px}
+label.item.on strong{text-decoration:line-through;color:var(--muted)}
+.reset{margin-top:32px;background:none;border:1px solid var(--line);padding:10px 16px;font:14px system-ui,sans-serif;color:var(--muted);cursor:pointer}
+.note{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:36px}
+</style>
+</head>
+<body>
+<main>
+<h1>Is your Google Business Profile ready?</h1>
+<p class="lede">Go through these in order. Tick each one as you confirm it on your own profile. Ticks are saved in this browser only.</p>
+<div class="score"><b id="n">0</b><span id="of">of 0 done</span></div>
+<div class="bar"><i id="fill"></i></div>
+<div id="list"></div>
+<button class="reset" id="reset" type="button">Clear all ticks</button>
+<p class="note">This checklist only checks what a profile should have. It does not look at your profile for you, and it does not rank anyone. Ranking changes with competition and location.</p>
+</main>
+<script>
+var SECTIONS = [
+ {t:"Basics", items:[
+  ["Business name is the real name on your sign and website","No keywords stuffed in (for example, 'Best Plumber Dallas')."],
+  ["Primary category is the closest match","Pick the most specific category available, then add secondary ones that really apply."],
+  ["Address or service area is set correctly","Service-area businesses hide the street address and list the towns you travel to."],
+  ["Phone number answers and matches your website","Same number everywhere it appears."],
+  ["Hours include holidays and special days","Update hours before the holiday, not after."]
+ ]},
+ {t:"Trust", items:[
+  ["Website link points to the page for this location","Not the home page of a chain or a generic contact form."],
+  ["At least 10 photos of real work or the place","Recent photos. Photos you took yourself beat stock photos."],
+  ["Reviews are coming in, and you answer each one","Reply to every review in your own words, including the bad ones."],
+  ["You have a simple way to ask happy customers for a review","A text or link sent the same day the job is finished."]
+ ]},
+ {t:"Content", items:[
+  ["Business description is written in plain sentences","What you do, where, and for whom. No slogans."],
+  ["Services are listed with short descriptions","Each service a customer might search for has its own line."],
+  ["Posts or updates have been added in the last month","One short update with a photo is enough."],
+  ["Questions and answers are seeded with the real ones you hear","Answer them yourself so the first reader sees a useful reply."]
+ ]},
+ {t:"Upkeep", items:[
+  ["Name, address and phone match the other listings you own","Check the main directories once a quarter."],
+  ["You have looked at the profile on a phone in the last month","Read it as a stranger would, from a search."]
+ ]}
+];
+var KEY="gbp-checklist-v1";
+var saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+var list=document.getElementById("list"), total=0, n=document.getElementById("n"), of=document.getElementById("of"), fill=document.getElementById("fill");
+var boxes=[];
+SECTIONS.forEach(function(sec,si){
+ var h=document.createElement("h2"); h.textContent=sec.t; list.appendChild(h);
+ sec.items.forEach(function(it,ii){
+  var id=si+"-"+ii; total++;
+  var lab=document.createElement("label"); lab.className="item";
+  var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!saved[id];
+  var txt=document.createElement("span");
+  txt.innerHTML="<strong></strong><small></small>";
+  txt.querySelector("strong").textContent=it[0];
+  txt.querySelector("small").textContent=it[1];
+  lab.appendChild(cb); lab.appendChild(txt); list.appendChild(lab);
+  boxes.push({id:id,cb:cb,lab:lab});
+  cb.addEventListener("change",function(){saved[id]=cb.checked; save(); render();});
+ });
+});
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){} }
+function render(){
+ var done=0; boxes.forEach(function(b){ if(b.cb.checked){done++; b.lab.classList.add("on");} else b.lab.classList.remove("on"); });
+ n.textContent=done; of.textContent="of "+total+" done";
+ fill.style.width=(total?Math.round(done/total*100):0)+"%";
+}
+document.getElementById("reset").addEventListener("click",function(){ saved={}; save(); boxes.forEach(function(b){b.cb.checked=false}); render(); });
+render();
+</script>
+</body>
+</html>
